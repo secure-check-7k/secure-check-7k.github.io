@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050805">
+<title>.</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050805;color:#3dff6a;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.title{font-size:30px;font-weight:700}
+.btn{min-height:52px;padding:0 30px;font-size:19px;font-family:inherit;color:#050805;background:#3dff6a;border:0;border-radius:10px;cursor:pointer}
+#hk{position:fixed;inset:0;height:100vh;height:100dvh;display:none;flex-direction:column;gap:10px;padding:16px;font-size:15px;background:#050805}
+.top{display:flex;justify-content:space-between;color:#1f9c3d;font-size:12px}
+#log{flex:1 1 40%;min-height:0;overflow:hidden;line-height:1.7}
+.cur{animation:b .8s steps(1) infinite}@keyframes b{50%{opacity:0}}
+#stream{flex:1 1 40%;min-height:0;overflow:hidden;color:#1fc24a;font-size:12px;line-height:1.5;opacity:.85;white-space:nowrap;direction:ltr}
+.bar{height:14px;border:1px solid #3dff6a;border-radius:3px;direction:ltr}
+#fill{height:100%;width:0;background:#3dff6a;transition:width .2s linear}
+#pct{text-align:center}
+.sig{margin-top:22px;font-size:22px;color:#3dff6a}
+#grant{position:absolute;inset:0;background:rgba(5,8,5,.94);display:none;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#ff3b3b;text-align:center;padding:0 12px}
+</style>
+</head>
+<body>
+<div id="start"><div class="title">النظام جاهز</div><button class="btn" id="go" type="button">اضغط هنا للمزيد</button></div>
+<div id="note" style="display:none;position:fixed;bottom:24px;left:0;right:0;text-align:center;font-size:14px;color:#1f9c3d"></div>
+<div id="hk">
+<div class="top"><span>● ● ●</span><span style="direction:ltr">root@victim:~#</span></div>
+<div id="log"></div><div id="stream" aria-hidden="true"></div>
+<div class="bar"><div id="fill"></div></div><div id="pct" style="direction:ltr">0%</div>
+<div id="grant"><div>تم الاختراق بنجاح<div class="sig">المخترق عمك جاكو</div></div></div>
+</div>
+<script>
+var LINES=['> جاري تشغيل أداة الاختراق...','> تحميل الوحدات [OK]','> البحث عن الأجهزة القريبة...','> تم العثور على جهاز: موبايل الضحية','> تجاوز الحماية... محاولة 1 فشلت','> تجاوز الحماية... محاولة 2 فشلت','> تجاوز الحماية... محاولة 3 نجحت','> فك تشفير الباسورد: ********','> الدخول إلى الكاميرا... تم','> الدخول إلى الصور... تم','> الدخول إلى الرسائل... تم','> نسخ الملفات إلى السيرفر...'];
+function hex(n){var s='';for(var i=0;i<n;i++)s+=Math.floor(Math.random()*16).toString(16);return s.toUpperCase()}
+var $=function(i){return document.getElementById(i)};
+var VB=navigator.vibrate||navigator.webkitVibrate||navigator.mozVibrate||navigator.msVibrate;
+function buzz(p){try{if(VB)return VB.call(navigator,p)}catch(x){}return false}
+var UA=navigator.userAgent||'',INAPP=/FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|musical_ly|; wv\)|WhatsApp|GSA\//i.test(UA),ANDR=/Android/i.test(UA);
+(function(){var n=$('note');if(!n)return;
+ if(!VB||INAPP){n.style.display='block';
+  if(ANDR){var u=location.href.replace(/^https?:\/\//,'');n.innerHTML='لو مفيش اهتزاز: <a href="intent://'+u+'#Intent;scheme=https;package=com.android.chrome;end" style="color:#3dff6a">افتح الرابط في كروم</a>'}
+  else n.textContent='الاهتزاز مش مدعوم في المتصفح ده'}})();
+var VA=null,voiceStarted=false,speaking=false;
+try{VA=new Audio('voice.m4a');VA.preload='auto';VA.loop=true;VA.volume=1.0}catch(x){VA=null}
+function startVoice(){
+ if(voiceStarted)return;voiceStarted=true;
+ if(!VA){speakLoop();return}
+ var p=VA.play();if(p&&p.catch)p.catch(function(){speakLoop()});
+ VA.addEventListener('error',function(){speakLoop()},{once:true});
+}
+function speakLoop(){
+ if(speaking)return;speaking=true;
+ try{
+  if(!('speechSynthesis' in window))return;
+  function pick(){var vs=speechSynthesis.getVoices();var ar=vs.filter(function(v){return /^ar([-_]|$)/i.test(v.lang)});var fem=ar.filter(function(v){return /female|salma|laila|layla|zariyah|hoda|amira|sarah|zaneh/i.test(v.name)});return fem[0]||ar[0]||null}
+  function say(){if(!running)return;
+   var u=new SpeechSynthesisUtterance('تم اختراق جهازك بالكامل!');
+   u.lang='ar-EG';u.rate=1.2;u.volume=1.0;var v=pick();if(v)u.voice=v;
+   u.onend=function(){setTimeout(say,120)};
+   speechSynthesis.speak(u);
+  }
+  if(speechSynthesis.getVoices().length===0){speechSynthesis.onvoiceschanged=say}else say();
+ }catch(x){}
+}
+var AC=window.AudioContext||window.webkitAudioContext,actx=null;
+function startBuzz(){
+ try{
+  if(!AC)return;
+  if(!actx)actx=new AC();
+  if(actx.state==='suspended'&&actx.resume)actx.resume();
+  var master=actx.createGain();master.gain.value=1.0;master.connect(actx.destination);
+  var gate=actx.createGain();gate.gain.value=0.6;gate.connect(master);
+  var o1=actx.createOscillator();o1.type='sawtooth';o1.frequency.value=150;o1.connect(gate);o1.start();
+  var o2=actx.createOscillator();o2.type='square';o2.frequency.value=300;o2.connect(gate);o2.start();
+  var lfo=actx.createOscillator();lfo.type='square';lfo.frequency.value=9;
+  var lg=actx.createGain();lg.gain.value=0.4;lfo.connect(lg);lg.connect(gate.gain);lfo.start();
+ }catch(x){}
+}
+var running=false;
+function go(ev){
+ if(running)return;running=true;
+ buzz(500);startBuzz();startVoice();
+ try{var e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){var r=f.call(e);if(r&&r.catch)r.catch(function(){})}}catch(x){}
+ try{screen.orientation.lock('portrait').catch(function(){})}catch(x){}
+ $('start').style.display='none';$('hk').style.display='flex';run();
+}
+$('go').addEventListener('touchstart',function(){buzz(60)},{passive:true});
+$('go').addEventListener('click',go);
+document.addEventListener('touchstart',function(){if(running&&VB&&!window.__stop)buzz(300)},{passive:true});
+function run(){
+ buzz(800);var vib=setInterval(function(){buzz(800)},700);
+ var li=0,ci=0,shown=[],stream=[],pct=0,log=$('log');
+ var t=setInterval(function(){
+  if(li>=LINES.length){clearInterval(t);return}
+  var line=LINES[li];ci++;
+  if(ci>line.length){shown.push(line);li++;ci=0}
+  var cur=ci>0?'<div>'+line.slice(0,ci)+'<span class="cur">█</span></div>':'';
+  log.innerHTML=shown.map(function(l){return'<div>'+l+'</div>'}).join('')+cur;
+  log.scrollTop=log.scrollHeight;
+ },45);
+ setInterval(function(){stream.push(hex(8)+' '+hex(8)+' '+hex(8)+' '+hex(4));stream=stream.slice(-14);$('stream').innerHTML=stream.map(function(l){return'<div>'+l+'</div>'}).join('')},90);
+ var p=setInterval(function(){
+  pct=Math.min(100,pct+Math.random()*2.2);$('fill').style.width=pct+'%';$('pct').textContent=Math.floor(pct)+'%';
+  if(pct>=100){clearInterval(p);clearInterval(vib);setTimeout(function(){$('grant').style.display='flex';buzz(5000);setTimeout(function(){var n=0,v2=setInterval(function(){n++;if(n>75){clearInterval(v2);return}buzz(900)},800)},4500)},500)}
+ },220);
+}
+</script>
+</body>
+</html>
